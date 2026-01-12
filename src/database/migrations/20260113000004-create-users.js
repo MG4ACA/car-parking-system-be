@@ -31,12 +31,7 @@ module.exports = {
       assigned_station_id: {
         type: Sequelize.INTEGER,
         allowNull: true,
-        references: {
-          model: 'parking_stations',
-          key: 'id',
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'SET NULL',
+        // FK constraint will be added in a later migration
       },
       is_active: {
         type: Sequelize.BOOLEAN,
