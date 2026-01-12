@@ -49,11 +49,4 @@ app.use(notFoundHandler);
 // Error Handler (must be last)
 app.use(errorHandler);
 
-// Start server
-if (process.env.NODE_ENV !== 'test') {
-  app.listen(PORT, () => {
-    logger.info(`Server running on port ${PORT} in ${process.env.NODE_ENV || 'development'} mode`);
-  });
-}
-
 module.exports = app;
