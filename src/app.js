@@ -49,8 +49,16 @@ app.get('/health', (req, res) => {
 });
 
 // API Routes
+// Phase 2: Authentication & User Management
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/users', require('./routes/user.routes'));
+
+// Phase 3: Core System Setup
+app.use('/api/vehicle-types', require('./routes/vehicleType.routes'));
+app.use('/api/zones', require('./routes/zone.routes'));
+app.use('/api/stations', require('./routes/station.routes'));
+app.use('/api/settings', require('./routes/setting.routes'));
+app.use('/api/rates', require('./routes/rate.routes'));
 
 // 404 Handler
 app.use(notFoundHandler);
