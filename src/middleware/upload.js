@@ -132,5 +132,6 @@ const uploadMultipleWithErrorHandling = (req, res, next) => {
 module.exports = {
   uploadSingle: uploadSingleWithErrorHandling,
   uploadMultiple: uploadMultipleWithErrorHandling,
+  handleUploadError,
   upload, // Raw multer instance if needed
 };

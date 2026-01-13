@@ -53,7 +53,10 @@ const createUser = async (userData, createdBy) => {
  * Get paginated list of users with filters
  */
 const getUsers = async (filters = {}) => {
-  const { page = 1, limit = 10, role, is_active, search } = filters;
+  // Parse query parameters as integers
+  const page = parseInt(filters.page) || 1;
+  const limit = Math.min(parseInt(filters.limit) || 10, 100); // Cap at 100
+  const { role, is_active, search } = filters;
 
   const offset = (page - 1) * limit;
   const where = {};
@@ -63,8 +66,9 @@ const getUsers = async (filters = {}) => {
     where.role = role;
   }
 
-  if (is_active !== undefined) {
-    where.is_active = is_active;
+  if (is_active !== undefined && is_active !== null) {
+    // Convert string to boolean if needed
+    where.is_active = is_active === 'true' || is_active === true;
   }
 
   if (search) {
@@ -84,7 +88,7 @@ const getUsers = async (filters = {}) => {
       {
         model: ParkingStation,
         as: 'assignedStation',
-        attributes: ['id', 'name', 'location'],
+        attributes: ['id', 'name', 'type', 'zone_id'],
       },
     ],
     order: [['created_at', 'DESC']],
@@ -94,8 +98,8 @@ const getUsers = async (filters = {}) => {
     users: rows,
     pagination: {
       total: count,
-      page: parseInt(page),
-      limit: parseInt(limit),
+      page: page,
+      limit: limit,
       totalPages: Math.ceil(count / limit),
     },
   };
@@ -111,7 +115,7 @@ const getUserById = async (userId) => {
       {
         model: ParkingStation,
         as: 'assignedStation',
-        attributes: ['id', 'name', 'location'],
+        attributes: ['id', 'name', 'type', 'zone_id'],
       },
     ],
   });

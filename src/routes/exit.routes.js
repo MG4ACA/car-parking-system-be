@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const exitController = require('../controllers/exitController');
 const { authenticate } = require('../middleware/auth');
-const { authorize } = require('../middleware/rbac');
+const { requireRole } = require('../middleware/rbac');
 const {
   validatePlateSearch,
   validateSessionId,
@@ -26,7 +26,7 @@ const {
 router.get(
   '/search/:plateNumber',
   authenticate,
-  authorize('operator', 'admin'),
+  requireRole(['operator', 'admin']),
   validatePlateSearch,
   exitController.searchVehicle
 );
@@ -36,7 +36,7 @@ router.get(
 router.get(
   '/completed',
   authenticate,
-  authorize('viewer', 'operator', 'admin'),
+  requireRole(['viewer', 'operator', 'admin']),
   validateCompletedSessionsQuery,
   exitController.getCompletedSessions
 );
@@ -46,7 +46,7 @@ router.get(
 router.get(
   '/statistics',
   authenticate,
-  authorize('viewer', 'operator', 'admin'),
+  requireRole(['viewer', 'operator', 'admin']),
   exitController.getExitStatistics
 );
 
@@ -55,7 +55,7 @@ router.get(
 router.get(
   '/:sessionId/preview',
   authenticate,
-  authorize('operator', 'admin'),
+  requireRole(['operator', 'admin']),
   validateSessionId,
   exitController.previewExitCalculation
 );
@@ -65,7 +65,7 @@ router.get(
 router.get(
   '/:sessionId/receipt',
   authenticate,
-  authorize('viewer', 'operator', 'admin'),
+  requireRole(['viewer', 'operator', 'admin']),
   validateSessionId,
   exitController.getExitReceipt
 );
@@ -75,7 +75,7 @@ router.get(
 router.post(
   '/',
   authenticate,
-  authorize('operator', 'admin'),
+  requireRole(['operator', 'admin']),
   validateProcessExit,
   exitController.processExit
 );
@@ -85,7 +85,7 @@ router.post(
 router.patch(
   '/:sessionId/payment',
   authenticate,
-  authorize('operator', 'admin'),
+  requireRole(['operator', 'admin']),
   validateUpdatePayment,
   exitController.updatePaymentStatus
 );

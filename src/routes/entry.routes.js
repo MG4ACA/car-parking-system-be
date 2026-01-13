@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const entryController = require('../controllers/entryController');
-const { authenticate, authorize } = require('../middleware/authMiddleware');
+const { authenticate } = require('../middleware/auth');
+const { requireRole } = require('../middleware/rbac');
 const {
   validateCreateEntry,
   validateSessionId,
@@ -25,7 +26,7 @@ const {
 router.post(
   '/',
   authenticate,
-  authorize('operator', 'admin'),
+  requireRole(['operator', 'admin']),
   validateCreateEntry,
   entryController.createEntry
 );
@@ -38,7 +39,7 @@ router.post(
 router.get(
   '/active',
   authenticate,
-  authorize('operator', 'admin', 'viewer'),
+  requireRole(['operator', 'admin', 'viewer']),
   validateActiveSessionsQuery,
   entryController.getActiveSessions
 );
@@ -51,7 +52,7 @@ router.get(
 router.get(
   '/statistics',
   authenticate,
-  authorize('operator', 'admin', 'viewer'),
+  requireRole(['operator', 'admin', 'viewer']),
   entryController.getEntryStatistics
 );
 
@@ -63,7 +64,7 @@ router.get(
 router.get(
   '/recent',
   authenticate,
-  authorize('operator', 'admin', 'viewer'),
+  requireRole(['operator', 'admin', 'viewer']),
   validateRecentEntriesQuery,
   entryController.getRecentEntries
 );
@@ -76,7 +77,7 @@ router.get(
 router.get(
   '/search/:plateNumber',
   authenticate,
-  authorize('operator', 'admin'),
+  requireRole(['operator', 'admin']),
   validatePlateSearch,
   entryController.searchByPlateNumber
 );
@@ -89,7 +90,7 @@ router.get(
 router.get(
   '/:id',
   authenticate,
-  authorize('operator', 'admin', 'viewer'),
+  requireRole(['operator', 'admin', 'viewer']),
   validateSessionId,
   entryController.getSessionById
 );
@@ -102,7 +103,7 @@ router.get(
 router.get(
   '/:id/receipt',
   authenticate,
-  authorize('operator', 'admin'),
+  requireRole(['operator', 'admin']),
   validateSessionId,
   entryController.getEntryReceipt
 );
@@ -115,7 +116,7 @@ router.get(
 router.patch(
   '/:id/notes',
   authenticate,
-  authorize('operator', 'admin'),
+  requireRole(['operator', 'admin']),
   validateUpdateNotes,
   entryController.updateSessionNotes
 );
@@ -128,7 +129,7 @@ router.patch(
 router.post(
   '/:id/cancel',
   authenticate,
-  authorize('admin'),
+  requireRole(['admin']),
   validateCancelEntry,
   entryController.cancelEntry
 );

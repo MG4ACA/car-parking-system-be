@@ -1,5 +1,5 @@
 const Joi = require('joi');
-const { validate } = require('../middleware/errorHandler');
+const { validate } = require('../middleware/validation');
 
 /**
  * Entry Validators - Request validation schemas for entry operations

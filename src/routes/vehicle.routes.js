@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const vehicleController = require('../controllers/vehicleController');
-const { authenticateToken, authorizeRoles } = require('../middleware/auth');
+const { authenticate } = require('../middleware/auth');
+const { requireRole } = require('../middleware/rbac');
 const {
   validateSearchVehicles,
   validateParkingHistory,
@@ -10,7 +11,6 @@ const {
   validateCorrectSession,
   validateExportCSV,
 } = require('../validators/vehicleValidator');
-const { ROLES } = require('../utils/constants');
 
 /**
  * Vehicle Routes - API endpoints for vehicle management operations
@@ -23,25 +23,25 @@ const { ROLES } = require('../utils/constants');
  * Query params: search, vehicle_type_id, zone_id, status, payment_status, start_date, end_date, sort_by, sort_order, limit, offset
  * Access: All authenticated users
  */
-router.get('/search', authenticateToken, validateSearchVehicles, vehicleController.searchVehicles);
+router.get('/search', authenticate, validateSearchVehicles, vehicleController.searchVehicles);
 
 /**
  * GET /api/vehicles/statistics
  * Get vehicle statistics
  * Access: All authenticated users
  */
-router.get('/statistics', authenticateToken, vehicleController.getVehicleStatistics);
+router.get('/statistics', authenticate, vehicleController.getVehicleStatistics);
 
 /**
  * GET /api/vehicles/export/csv
  * Export vehicle data to CSV
  * Query params: search, vehicle_type_id, zone_id, status, payment_status, start_date, end_date
- * Access: Admin and Manager only
+ * Access: Admin only
  */
 router.get(
   '/export/csv',
-  authenticateToken,
-  authorizeRoles([ROLES.ADMIN, ROLES.MANAGER]),
+  authenticate,
+  requireRole(['admin']),
   validateExportCSV,
   vehicleController.exportToCSV
 );
@@ -54,7 +54,7 @@ router.get(
  */
 router.get(
   '/history/:plateNumber',
-  authenticateToken,
+  authenticate,
   validatePlateNumberParam,
   validateParkingHistory,
   vehicleController.getParkingHistory
@@ -67,7 +67,7 @@ router.get(
  */
 router.get(
   '/:sessionId',
-  authenticateToken,
+  authenticate,
   validateSessionIdParam,
   vehicleController.getVehicleDetails
 );
@@ -80,8 +80,8 @@ router.get(
  */
 router.patch(
   '/:sessionId/correct',
-  authenticateToken,
-  authorizeRoles([ROLES.ADMIN, ROLES.OPERATOR]),
+  authenticate,
+  requireRole(['admin', 'operator']),
   validateSessionIdParam,
   validateCorrectSession,
   vehicleController.correctParkingSession

@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const imageController = require('../controllers/imageController');
-const { authenticate, authorize } = require('../middleware/authMiddleware');
+const { authenticate } = require('../middleware/auth');
+const { requireRole } = require('../middleware/rbac');
 const { uploadSingle, uploadMultiple, handleUploadError } = require('../middleware/upload');
 const {
   validateImageUpload,
@@ -25,7 +26,7 @@ const {
 router.post(
   '/upload',
   authenticate,
-  authorize('operator', 'admin'),
+  requireRole(['operator', 'admin']),
   uploadSingle,
   handleUploadError,
   validateImageUpload,
@@ -40,7 +41,7 @@ router.post(
 router.post(
   '/upload-multiple',
   authenticate,
-  authorize('operator', 'admin'),
+  requireRole(['operator', 'admin']),
   uploadMultiple,
   handleUploadError,
   validateMultipleImagesUpload,
@@ -52,7 +53,7 @@ router.post(
  * @desc    Get storage statistics
  * @access  Admin
  */
-router.get('/stats', authenticate, authorize('admin'), imageController.getStorageStats);
+router.get('/stats', authenticate, requireRole(['admin']), imageController.getStorageStats);
 
 /**
  * @route   POST /api/images/cleanup
@@ -62,7 +63,7 @@ router.get('/stats', authenticate, authorize('admin'), imageController.getStorag
 router.post(
   '/cleanup',
   authenticate,
-  authorize('admin'),
+  requireRole(['admin']),
   validateCleanup,
   imageController.triggerCleanup
 );
@@ -75,7 +76,7 @@ router.post(
 router.post(
   '/cleanup-orphaned',
   authenticate,
-  authorize('admin'),
+  requireRole(['admin']),
   imageController.cleanupOrphanedImages
 );
 
@@ -87,7 +88,7 @@ router.post(
 router.post(
   '/cleanup-by-date',
   authenticate,
-  authorize('admin'),
+  requireRole(['admin']),
   validateCleanupByDate,
   imageController.cleanupByDate
 );
@@ -97,14 +98,19 @@ router.post(
  * @desc    Get cleanup service status
  * @access  Admin
  */
-router.get('/cleanup-status', authenticate, authorize('admin'), imageController.getCleanupStatus);
+router.get(
+  '/cleanup-status',
+  authenticate,
+  requireRole(['admin']),
+  imageController.getCleanupStatus
+);
 
 /**
  * @route   GET /api/images/ocr-status
  * @desc    Get OCR service status
  * @access  Admin
  */
-router.get('/ocr-status', authenticate, authorize('admin'), imageController.getOCRStatus);
+router.get('/ocr-status', authenticate, requireRole(['admin']), imageController.getOCRStatus);
 
 /**
  * @route   POST /api/images/archive
@@ -114,7 +120,7 @@ router.get('/ocr-status', authenticate, authorize('admin'), imageController.getO
 router.post(
   '/archive',
   authenticate,
-  authorize('admin'),
+  requireRole(['admin']),
   validateArchiveImage,
   imageController.archiveImage
 );
@@ -134,7 +140,7 @@ router.get('/:type/:date/:filename', authenticate, validateImagePath, imageContr
 router.delete(
   '/:type/:date/:filename',
   authenticate,
-  authorize('admin'),
+  requireRole(['admin']),
   validateImagePath,
   imageController.deleteImage
 );
