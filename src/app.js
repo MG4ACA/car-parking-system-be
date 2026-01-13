@@ -69,6 +69,9 @@ app.use('/api/entries', require('./routes/entry.routes'));
 // Phase 6: Exit Station & Billing
 app.use('/api/exits', require('./routes/exit.routes'));
 
+// Phase 7: Dashboard & Real-time Updates
+app.use('/api/dashboard', require('./routes/dashboard.routes'));
+
 // 404 Handler
 app.use(notFoundHandler);
 
