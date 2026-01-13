@@ -72,6 +72,9 @@ app.use('/api/exits', require('./routes/exit.routes'));
 // Phase 7: Dashboard & Real-time Updates
 app.use('/api/dashboard', require('./routes/dashboard.routes'));
 
+// Phase 8: Vehicle Management & Search
+app.use('/api/vehicles', require('./routes/vehicle.routes'));
+
 // 404 Handler
 app.use(notFoundHandler);
 
