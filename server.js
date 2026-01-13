@@ -2,6 +2,7 @@ require('dotenv').config();
 const app = require('./src/app');
 const logger = require('./src/config/logger');
 const { sequelize } = require('./src/models');
+const cleanupService = require('./src/services/cleanupService');
 
 const PORT = process.env.PORT || 3000;
 let server;
@@ -18,6 +19,10 @@ const startServer = async () => {
       await sequelize.sync({ alter: false });
       logger.info('Database synchronized');
     }
+
+    // Initialize cleanup scheduler (Phase 4: Image Processing)
+    cleanupService.initializeScheduler();
+    logger.info('Image cleanup scheduler initialized');
 
     // Start server
     server = app.listen(PORT, () => {
@@ -58,6 +63,10 @@ process.on('uncaughtException', (err) => {
 // Graceful shutdown
 process.on('SIGTERM', async () => {
   logger.info('SIGTERM received, shutting down gracefully');
+
+  // Stop cleanup scheduler
+  cleanupService.stopScheduler();
+
   if (server) {
     server.close(() => {
       logger.info('HTTP server closed');
@@ -69,6 +78,10 @@ process.on('SIGTERM', async () => {
 
 process.on('SIGINT', async () => {
   logger.info('SIGINT received, shutting down gracefully');
+
+  // Stop cleanup scheduler
+  cleanupService.stopScheduler();
+
   if (server) {
     server.close(() => {
       logger.info('HTTP server closed');
