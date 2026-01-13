@@ -122,6 +122,20 @@ const getActivityLogs = async (filters = {}, page = 1, limit = 50) => {
   };
 };
 
+/**
+ * Generic activity logging (for entry, exit, etc.)
+ */
+const logActivity = async (activityData) => {
+  const { user_id, action, entity_type, entity_id, details } = activityData;
+  return createLog(
+    user_id,
+    action,
+    entity_type,
+    entity_id,
+    typeof details === 'object' ? JSON.stringify(details) : details
+  );
+};
+
 module.exports = {
   createLog,
   logLogin,
@@ -131,4 +145,5 @@ module.exports = {
   logUserUpdate,
   logUserDeletion,
   getActivityLogs,
+  logActivity,
 };

@@ -63,6 +63,9 @@ app.use('/api/rates', require('./routes/rate.routes'));
 // Phase 4: Image Processing & Vehicle Recognition
 app.use('/api/images', require('./routes/image.routes'));
 
+// Phase 5: Entry Station
+app.use('/api/entries', require('./routes/entry.routes'));
+
 // 404 Handler
 app.use(notFoundHandler);
 
