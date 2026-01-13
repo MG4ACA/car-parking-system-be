@@ -66,6 +66,9 @@ app.use('/api/images', require('./routes/image.routes'));
 // Phase 5: Entry Station
 app.use('/api/entries', require('./routes/entry.routes'));
 
+// Phase 6: Exit Station & Billing
+app.use('/api/exits', require('./routes/exit.routes'));
+
 // 404 Handler
 app.use(notFoundHandler);
 
